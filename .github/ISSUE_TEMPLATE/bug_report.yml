@@ -1,0 +1,35 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Please remove private code, paths and secrets before you submit. Report vulnerabilities
+        through the Security tab instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact command, and a small directory that shows the problem if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The error, or the output with --explain.
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: srcfold 0.1.0, Python 3.13, Windows 11, PowerShell
+    validations:
+      required: true

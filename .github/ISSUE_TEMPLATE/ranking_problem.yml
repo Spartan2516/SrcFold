@@ -1,0 +1,22 @@
+name: Wrong files selected
+description: A relevant file was missed, or irrelevant files were chosen
+labels: [ranking]
+body:
+  - type: input
+    id: task
+    attributes:
+      label: Task text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Which files did you expect, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: explain
+    attributes:
+      label: Output with --explain
+      description: Remove anything private. A public repository makes this much easier to study.
+      render: text

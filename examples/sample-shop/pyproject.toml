@@ -1,0 +1,5 @@
+[project]
+name = "sample-shop"
+version = "0.0.0"
+description = "Synthetic web shop for demonstrating SrcFold"
+requires-python = ">=3.11"

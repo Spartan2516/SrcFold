@@ -1,0 +1,74 @@
+# Benchmark tasks for examples/sample-shop.
+#
+# The expected files were chosen by hand, by reading the sample code, before any ranking
+# method was run on it. They are the files a developer would need to read or change.
+
+[[tasks]]
+id = "token-expiration"
+task = "Fix authentication token expiration"
+expected = ["src/shop/auth/tokens.py", "src/shop/auth/service.py", "src/shop/config/settings.py", "tests/test_tokens.py"]
+
+[[tasks]]
+id = "query-performance"
+task = "Optimize database queries for product listing"
+expected = ["src/shop/database/pagination.py", "src/shop/database/connection.py", "src/shop/catalog/search.py", "src/shop/api/catalog_routes.py", "sql/002_catalog.sql"]
+
+[[tasks]]
+id = "payment-processing"
+task = "Understand payment processing"
+expected = ["src/shop/payments/service.py", "src/shop/payments/gateway.py", "src/shop/payments/webhooks.py", "src/shop/database/order_repository.py", "src/shop/api/payment_routes.py", "docs/payments.md"]
+
+[[tasks]]
+id = "partial-refunds"
+task = "Partial refunds are rejected although the captured amount is not used up"
+expected = ["src/shop/payments/refunds.py", "src/shop/payments/service.py", "src/shop/database/order_repository.py", "tests/test_payments.py"]
+
+[[tasks]]
+id = "webhook-signature"
+task = "Verify webhook signatures with a rotating key"
+expected = ["src/shop/payments/webhooks.py", "src/shop/api/payment_routes.py", "src/shop/config/settings.py", "tests/test_payments.py"]
+
+[[tasks]]
+id = "profile-name"
+task = "Allow users to clear the display name in their profile"
+expected = ["src/shop/users/profile.py", "src/shop/api/user_routes.py", "src/shop/database/user_repository.py", "web/src/components/ProfileCard.tsx"]
+
+[[tasks]]
+id = "avatar-upload"
+task = "Add WebP support to avatar uploads"
+expected = ["src/shop/users/avatars.py", "src/shop/database/user_repository.py"]
+
+[[tasks]]
+id = "rate-limit"
+task = "Return a Retry-After header when the rate limit is exceeded"
+expected = ["src/shop/api/rate_limit.py", "src/shop/api/router.py", "config/rate_limits.json", "tests/test_api.py"]
+
+[[tasks]]
+id = "error-responses"
+task = "Include an error code in API error responses"
+expected = ["src/shop/api/errors.py", "src/shop/api/middleware.py", "src/shop/api/router.py", "web/src/api/client.ts"]
+
+[[tasks]]
+id = "environment-settings"
+task = "Load configuration from a file as well as environment variables"
+expected = ["src/shop/config/settings.py", "src/shop/app.py", "docs/deployment.md"]
+
+[[tasks]]
+id = "receipt-email"
+task = "Show the discount in the receipt email"
+expected = ["src/shop/notifications/email.py", "src/shop/notifications/templates.py", "src/shop/orders/checkout.py", "src/shop/orders/cart.py", "tests/test_checkout.py"]
+
+[[tasks]]
+id = "oversold-stock"
+task = "Two buyers can order the last item in stock"
+expected = ["src/shop/catalog/inventory.py", "src/shop/orders/checkout.py", "tests/test_checkout.py"]
+
+[[tasks]]
+id = "signed-out-early"
+task = "People are signed out of the storefront while they are still active"
+expected = ["web/src/session/useSession.ts", "web/src/api/client.ts", "src/shop/auth/service.py", "src/shop/auth/tokens.py", "src/shop/config/settings.py"]
+
+[[tasks]]
+id = "test-coverage"
+task = "Write tests for password hashing"
+expected = ["src/shop/auth/passwords.py", "tests/test_auth_service.py", "src/shop/auth/service.py"]

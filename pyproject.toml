@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "srcfold"
+dynamic = ["version"]
+description = "Less context. More relevance. Select the source files that matter for a task and fit them into an AI context budget, locally."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yash Patel" }]
+keywords = ["ai", "cli", "code-search", "context", "developer-tools", "llm", "tokens"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development",
+    "Topic :: Utilities",
+    "Typing :: Typed",
+]
+dependencies = ["pathspec>=1.0", "rich>=13.7"]
+
+[project.optional-dependencies]
+tiktoken = ["tiktoken>=0.7"]
+
+[project.scripts]
+srcfold = "srcfold.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Spartan2516/SrcFold"
+Documentation = "https://github.com/Spartan2516/SrcFold/tree/main/docs"
+Source = "https://github.com/Spartan2516/SrcFold"
+Issues = "https://github.com/Spartan2516/SrcFold/issues"
+Changelog = "https://github.com/Spartan2516/SrcFold/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["build>=1.2", "mypy>=1.14", "pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.9"]
+
+[tool.hatch.version]
+path = "src/srcfold/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/srcfold"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "docs", "examples", "benchmarks", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+
+[tool.coverage.run]
+branch = true
+source = ["srcfold"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 85
+exclude_also = ["if TYPE_CHECKING:", "class .*\\(Protocol\\):", "^\\s*\\.\\.\\.$"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "PTH", "PT", "RET", "S"]
+ignore = [
+    "PTH208", # os.scandir gives file types without extra system calls
+    "S603",   # subprocesses in tests and benchmarks run fixed commands
+    "S607",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"examples/sample-shop/**" = ["PT", "S105", "S106"] # its tests use unittest
+
+[tool.mypy]
+strict = true
+files = ["src", "benchmarks"]
+
+[[tool.mypy.overrides]]
+module = "tiktoken.*"
+ignore_missing_imports = true

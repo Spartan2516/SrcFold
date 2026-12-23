@@ -1,0 +1,20 @@
+# Example configuration. Copy it to .srcfold.toml in the root of your repository.
+# Every option is optional. Command line arguments override these values.
+
+[context]
+budget = 16000           # maximum size of the document, in tokens
+format = "markdown"      # "markdown" or "json"
+tokenizer = "estimate"   # "o200k_base" and "cl100k_base" are exact, but need tiktoken
+
+[scan]
+max_file_size = "512KB"  # skip larger files
+include = []             # if not empty, only matching files, such as ["src/**", "*.md"]
+exclude = ["*.snap"]     # leave out matching files, in .gitignore syntax
+extensions = []          # if not empty, only these extensions, such as [".py", ".ts"]
+extra_extensions = []    # further extensions to accept as plain text, such as [".rules"]
+gitignore = true         # apply .gitignore files and .git/info/exclude
+detect_secrets = true    # leave out files that contain recognisable keys or tokens
+
+[dependencies]
+enabled = true           # follow imports
+depth = 1                # how many imports to follow from a match, 1 to 5

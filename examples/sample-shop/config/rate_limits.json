@@ -1,0 +1,5 @@
+{
+  "default": { "requests": 120, "window_seconds": 60 },
+  "/login": { "requests": 5, "window_seconds": 60 },
+  "/payments": { "requests": 20, "window_seconds": 60 }
+}

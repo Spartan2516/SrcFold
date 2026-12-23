@@ -1,0 +1,252 @@
+{
+  "schema": "srcfold.context/1",
+  "generator": {
+    "name": "srcfold",
+    "version": "0.1.0"
+  },
+  "repository": {
+    "name": "sample-shop",
+    "files_discovered": 71,
+    "files_eligible": 71,
+    "languages": {
+      "python": 54,
+      "markdown": 4,
+      "sql": 3,
+      "tsx": 3,
+      "typescript": 3,
+      "json": 2,
+      "toml": 1,
+      "yaml": 1
+    }
+  },
+  "task": "Fix authentication token expiration",
+  "task_terms": [
+    "authentication",
+    "token",
+    "expiration"
+  ],
+  "budget": {
+    "limit": 3000,
+    "tokenizer": "estimate",
+    "exact": false
+  },
+  "statistics": {
+    "original_tokens": 11245,
+    "selected_tokens": 1330,
+    "files_selected": 6
+  },
+  "files": [
+    {
+      "path": "tests/test_tokens.py",
+      "language": "python",
+      "kind": "test",
+      "lines": 18,
+      "tokens": 183,
+      "score": 13.606,
+      "reasons": [
+        {
+          "signal": "contents",
+          "points": 4.812,
+          "detail": "authentication, token, expiration"
+        },
+        {
+          "signal": "symbols",
+          "points": 3.85,
+          "detail": "token, expiration"
+        },
+        {
+          "signal": "test",
+          "points": 3.572,
+          "detail": "tests src/shop/auth/tokens.py"
+        },
+        {
+          "signal": "file name",
+          "points": 1.372,
+          "detail": "token"
+        }
+      ],
+      "imports": [
+        "src/shop/auth/tokens.py"
+      ],
+      "content": "import unittest\n\nfrom shop.auth.tokens import TokenError, issue_token, verify_token\n\n\nclass TokenTests(unittest.TestCase):\n    def test_round_trip(self):\n        token = issue_token({\"sub\": 7}, \"k\", lifetime=60, now=1000)\n        self.assertEqual(verify_token(token, \"k\", now=1059)[\"sub\"], 7)\n\n    def test_expired_token_is_rejected(self):\n        token = issue_token({\"sub\": 7}, \"k\", lifetime=60, now=1000)\n        with self.assertRaises(TokenError):\n            verify_token(token, \"k\", now=1060)\n\n    def test_forged_token_is_rejected(self):\n        with self.assertRaises(TokenError):\n            verify_token(issue_token({\"sub\": 7}, \"other\", lifetime=60), \"k\")\n"
+    },
+    {
+      "path": "src/shop/auth/tokens.py",
+      "language": "python",
+      "kind": "source",
+      "lines": 33,
+      "tokens": 284,
+      "score": 12.888,
+      "reasons": [
+        {
+          "signal": "contents",
+          "points": 6.939,
+          "detail": "token, expiration"
+        },
+        {
+          "signal": "symbols",
+          "points": 2.14,
+          "detail": "token"
+        },
+        {
+          "signal": "file name",
+          "points": 1.959,
+          "detail": "token"
+        },
+        {
+          "signal": "dependency",
+          "points": 0.98,
+          "detail": "imported by tests/test_tokens.py"
+        },
+        {
+          "signal": "directory",
+          "points": 0.87,
+          "detail": "authentication"
+        }
+      ],
+      "imports": [],
+      "content": "\"\"\"Signed access tokens with an expiration time.\"\"\"\n\nimport base64\nimport hashlib\nimport hmac\nimport json\nimport time\n\n\nclass TokenError(Exception):\n    \"\"\"The token is malformed, forged or expired.\"\"\"\n\n\ndef issue_token(claims: dict, key: str, lifetime: int, now: float | None = None) -> str:\n    issued = int(time.time() if now is None else now)\n    payload = {**claims, \"iat\": issued, \"exp\": issued + lifetime}\n    body = base64.urlsafe_b64encode(json.dumps(payload, sort_keys=True).encode())\n    return f\"{body.decode()}.{_sign(body, key)}\"\n\n\ndef verify_token(token: str, key: str, now: float | None = None) -> dict:\n    body, _, signature = token.partition(\".\")\n    if not hmac.compare_digest(_sign(body.encode(), key), signature):\n        raise TokenError(\"bad signature\")\n    claims = json.loads(base64.urlsafe_b64decode(body))\n    current = time.time() if now is None else now\n    if claims[\"exp\"] <= current:\n        raise TokenError(\"token expired\")\n    return claims\n\n\ndef _sign(body: bytes, key: str) -> str:\n    return hmac.new(key.encode(), body, hashlib.sha256).hexdigest()\n"
+    },
+    {
+      "path": "src/shop/auth/service.py",
+      "language": "python",
+      "kind": "source",
+      "lines": 45,
+      "tokens": 442,
+      "score": 9.752,
+      "reasons": [
+        {
+          "signal": "contents",
+          "points": 4.906,
+          "detail": "authentication, token"
+        },
+        {
+          "signal": "symbols",
+          "points": 2.19,
+          "detail": "authentication"
+        },
+        {
+          "signal": "dependency",
+          "points": 1.786,
+          "detail": "imports src/shop/auth/tokens.py"
+        },
+        {
+          "signal": "directory",
+          "points": 0.87,
+          "detail": "authentication"
+        }
+      ],
+      "imports": [
+        "src/shop/auth/passwords.py",
+        "src/shop/auth/tokens.py",
+        "src/shop/config/settings.py",
+        "src/shop/database/connection.py",
+        "src/shop/database/user_repository.py"
+      ],
+      "content": "\"\"\"Sign-in, token refresh and sign-out.\"\"\"\n\nimport secrets\n\nfrom shop.auth.passwords import check_password, hash_password\nfrom shop.auth.tokens import TokenError, issue_token, verify_token\nfrom shop.config.settings import Settings\nfrom shop.database.connection import Database\nfrom shop.database.user_repository import UserRepository\n\n\nclass AuthService:\n    def __init__(self, database: Database, settings: Settings) -> None:\n        self._users = UserRepository(database)\n        self._settings = settings\n\n    def register(self, email: str, password: str) -> int:\n        return self._users.create(email.strip().lower(), hash_password(password))\n\n    def login(self, email: str, password: str) -> str:\n        user = self._users.by_email(email.strip().lower())\n        if user is None or not check_password(password, user[\"password_hash\"]):\n            raise TokenError(\"unknown email or wrong password\")\n        return self._start_session(user[\"id\"], user[\"role\"])\n\n    def authenticate(self, token: str) -> dict:\n        claims = verify_token(token, self._settings.signing_key)\n        if self._users.session_revoked(claims[\"sid\"]):\n            raise TokenError(\"session revoked\")\n        return claims\n\n    def refresh(self, token: str) -> str:\n        claims = self.authenticate(token)\n        self._users.revoke_session(claims[\"sid\"])\n        return self._start_session(claims[\"sub\"], claims[\"role\"])\n\n    def logout(self, token: str) -> None:\n        self._users.revoke_session(self.authenticate(token)[\"sid\"])\n\n    def _start_session(self, user_id: int, role: str) -> str:\n        session_id = secrets.token_hex(8)\n        self._users.add_session(session_id, user_id)\n        claims = {\"sub\": user_id, \"role\": role, \"sid\": session_id}\n        lifetime = self._settings.token_lifetime_seconds\n        return issue_token(claims, self._settings.signing_key, lifetime)\n"
+    },
+    {
+      "path": "src/shop/api/auth_routes.py",
+      "language": "python",
+      "kind": "source",
+      "lines": 20,
+      "tokens": 199,
+      "score": 9.089,
+      "reasons": [
+        {
+          "signal": "contents",
+          "points": 4.996,
+          "detail": "authentication, token"
+        },
+        {
+          "signal": "file name",
+          "points": 1.739,
+          "detail": "authentication"
+        },
+        {
+          "signal": "dependency",
+          "points": 1.195,
+          "detail": "imports src/shop/auth/service.py"
+        },
+        {
+          "signal": "symbols",
+          "points": 1.159,
+          "detail": "authentication"
+        }
+      ],
+      "imports": [
+        "src/shop/api/router.py",
+        "src/shop/auth/__init__.py",
+        "src/shop/auth/service.py"
+      ],
+      "content": "\"\"\"Endpoints for signing in and out.\"\"\"\n\nfrom shop.api.router import Request, Router\nfrom shop.auth import AuthService\n\n\ndef register_auth_routes(router: Router, auth: AuthService) -> None:\n    def bearer(request: Request) -> str:\n        return request.headers.get(\"Authorization\", \"\").removeprefix(\"Bearer \")\n\n    def register(request: Request) -> dict:\n        return {\"id\": auth.register(request.body[\"email\"], request.body[\"password\"])}\n\n    def login(request: Request) -> dict:\n        return {\"token\": auth.login(request.body[\"email\"], request.body[\"password\"])}\n\n    router.add(\"POST\", \"/register\", register)\n    router.add(\"POST\", \"/login\", login)\n    router.add(\"POST\", \"/token/refresh\", lambda request: {\"token\": auth.refresh(bearer(request))})\n    router.add(\"POST\", \"/logout\", lambda request: auth.logout(bearer(request)))\n"
+    },
+    {
+      "path": "tests/test_auth_service.py",
+      "language": "python",
+      "kind": "test",
+      "lines": 23,
+      "tokens": 194,
+      "score": 8.748,
+      "reasons": [
+        {
+          "signal": "contents",
+          "points": 4.018,
+          "detail": "authentication, token"
+        },
+        {
+          "signal": "dependency",
+          "points": 1.786,
+          "detail": "imports src/shop/auth/tokens.py"
+        },
+        {
+          "signal": "symbols",
+          "points": 1.726,
+          "detail": "authentication, token"
+        },
+        {
+          "signal": "file name",
+          "points": 1.217,
+          "detail": "authentication"
+        }
+      ],
+      "imports": [
+        "src/shop/auth/service.py",
+        "src/shop/auth/tokens.py",
+        "src/shop/config/settings.py",
+        "tests/helpers.py"
+      ],
+      "content": "import unittest\n\nfrom shop.auth.service import AuthService\nfrom shop.auth.tokens import TokenError\nfrom shop.config.settings import Settings\n\nfrom tests.helpers import new_database\n\n\nclass AuthServiceTests(unittest.TestCase):\n    def setUp(self):\n        self.auth = AuthService(new_database(), Settings())\n        self.auth.register(\"Ada@example.com\", \"correct horse\")\n\n    def test_login_ignores_case_of_email(self):\n        token = self.auth.login(\"ada@example.com\", \"correct horse\")\n        self.assertEqual(self.auth.authenticate(token)[\"role\"], \"customer\")\n\n    def test_refresh_revokes_the_old_token(self):\n        old = self.auth.login(\"ada@example.com\", \"correct horse\")\n        self.auth.authenticate(self.auth.refresh(old))\n        with self.assertRaises(TokenError):\n            self.auth.authenticate(old)\n"
+    },
+    {
+      "path": "src/shop/auth/__init__.py",
+      "language": "python",
+      "kind": "source",
+      "lines": 5,
+      "tokens": 28,
+      "score": 8.58,
+      "reasons": [
+        {
+          "signal": "contents",
+          "points": 4.948,
+          "detail": "authentication, token"
+        },
+        {
+          "signal": "dependency",
+          "points": 2.763,
+          "detail": "imported by src/shop/api/auth_routes.py"
+        },
+        {
+          "signal": "directory",
+          "points": 0.87,
+          "detail": "authentication"
+        }
+      ],
+      "imports": [
+        "src/shop/auth/service.py"
+      ],
+      "content": "\"\"\"Signing in, tokens and permissions.\"\"\"\n\nfrom shop.auth.service import AuthService\n\n__all__ = [\"AuthService\"]\n"
+    }
+  ],
+  "omitted": []
+}
