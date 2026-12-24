@@ -25,8 +25,8 @@ some of their files may have been used for both.
 ## Limits
 
 - The estimate can be too low. If a model has a hard limit, set the budget 10 to 15% below it.
-- Other models use other vocabularies. Counts for Claude, Gemini, Llama and others can differ
-  noticeably from both the estimate and the exact tiktoken counts.
+- Models with different token vocabularies can produce counts that differ noticeably from
+  both the estimate and the exact tiktoken counts.
 - Text in languages other than English, long random strings such as hashes, and unusual
   formatting have larger errors.
 - The budget covers the document that SrcFold writes. Your own prompt, the system prompt and the
