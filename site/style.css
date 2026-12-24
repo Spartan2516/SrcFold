@@ -1,0 +1,111 @@
+@font-face{font-family:"Schibsted Grotesk";src:url(assets/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:"Commit Mono";src:url(assets/commit-mono.woff2) format("woff2");font-display:swap}
+
+:root{
+  color-scheme:light dark;
+  --paper:#ff5a36; --dark:#1d1210; --onpaper:#1d1210;
+  --bg:light-dark(#fff,#1d1210);
+  --ink:light-dark(#1d1210,#fff3ef);
+  --soft:light-dark(#66514b,#cdb3ab);
+  --rule:light-dark(#ecd9d3,#48332d);
+  --tint:light-dark(#ffe9e2,#2b1b17);
+  --field:light-dark(#1d1210,#0f0908);
+  --bar:light-dark(#b09a93,#8a726a);
+  --mono:"Commit Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin-inline:auto;padding-inline:max(5vw,16px)}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.skip{position:absolute;left:-999px;background:#fff;color:#000;padding:12px;z-index:2}
+.skip:focus{left:8px;top:8px}
+h1,h2{font-weight:750;line-height:1.05;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,76px)}
+h2{font-size:clamp(30px,3.6vw,48px)}
+h3{font-size:22px;line-height:1.2;margin:0}
+p{margin:0}
+.lead{max-width:66ch;margin-top:16px;color:var(--soft)}
+code{font-family:var(--mono);font-size:.94em;overflow-wrap:anywhere}
+/* Keeps an option such as --task on one line */
+.opt{white-space:nowrap}
+main section{padding-block:clamp(56px,8vw,112px)}
+
+/* First screen */
+.hero,footer{background:var(--paper);color:var(--onpaper)}
+nav{display:flex;align-items:center;gap:28px;padding-block:12px}
+nav a{text-decoration:none;font-weight:550;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.logo{font-weight:800;font-size:20px;gap:10px}
+.logo svg{width:24px;fill:currentColor}
+.links{display:flex;gap:28px;margin-left:auto}
+.intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 6vw;align-items:end;padding-block:clamp(28px,4.5vw,68px) clamp(20px,3vw,40px)}
+.intro p{font-size:18px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{font:650 16px/1 "Schibsted Grotesk",system-ui,sans-serif;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;border:2px solid var(--dark);background:var(--dark);color:#fff;text-decoration:none;cursor:pointer;border-radius:3px}
+.btn.line{background:none;color:var(--dark)}
+.btn:hover{background:#fff;color:var(--dark)}
+#strip{display:block;width:100%;height:clamp(240px,29vw,430px)}
+.cap{padding-block:4px 26px;font-size:15px}
+
+#demo img{display:block;max-width:100%;height:auto;margin-top:28px;border-radius:6px}
+
+/* Commands */
+.cmds{margin:36px 0 0;border-top:1px solid var(--rule)}
+.cmds div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:6px 32px;align-items:center;padding-block:14px;border-bottom:1px solid var(--rule)}
+.cmds dt{font-weight:650}
+.cmds dd{margin:0;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.copy{flex:none;font:600 15px/1 "Schibsted Grotesk",system-ui,sans-serif;min-width:76px;min-height:44px;border:1px solid currentColor;border-radius:3px;background:none;color:inherit;cursor:pointer}
+.copy:hover{background:var(--paper);border-color:var(--paper);color:var(--dark)}
+
+/* Install */
+.ink{background:var(--field);color:#fff3ef}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px 6vw}
+.ink p{margin-top:16px;color:#e2cbc4}
+.two>div:last-child p{margin-block:20px 0}
+pre{margin:0;padding:12px 12px 12px 18px;background:#35231e;border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:16px;white-space:pre-wrap}
+h2+p+pre,p+pre{margin-top:10px}
+
+/* Steps: one sheet folded into four */
+.steps{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps li{padding:30px 26px 44px;background:var(--paper);color:var(--onpaper);clip-path:polygon(0 0,100% 18px,100% 100%,0 calc(100% - 18px))}
+.steps li:nth-child(even){background:#ff8567;clip-path:polygon(0 18px,100% 0,100% calc(100% - 18px),0 100%)}
+.steps h3{font-size:28px;font-weight:750;margin-bottom:12px}
+.steps p{font-size:16px}
+
+/* Benchmarks */
+.tint{background:var(--tint)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 5vw;margin-top:40px}
+.charts h3{margin-bottom:14px}
+.row{display:grid;grid-template-columns:148px minmax(0,1fr) 56px;gap:12px;align-items:center;font-size:15px;padding-block:5px}
+.row i{display:block;height:18px;background:var(--bar);border-radius:0 4px 4px 0}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.row.main{font-weight:700}
+.row.main i{background:var(--paper)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 5vw;margin-block:52px;padding-block:28px;border-block:1px solid light-dark(#e8c5ba,#54392f)}
+.facts b{display:block;font-size:clamp(40px,5.4vw,72px);line-height:1.05;letter-spacing:-.03em}
+
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 6vw;margin:36px 0 0}
+.limits dt{font-size:22px;font-weight:700;line-height:1.25}
+.limits dd{margin:8px 0 0;color:var(--soft);max-width:56ch}
+footer{padding-block:clamp(48px,6vw,88px)}
+footer p:last-child{margin-top:32px}
+
+@media(max-width:900px){
+  .intro,.two{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .charts{grid-template-columns:minmax(0,1fr)}
+  .cmds div{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .links{display:none}
+  .gh{margin-left:auto}
+  .steps,.limits{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:128px minmax(0,1fr) 50px;gap:8px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

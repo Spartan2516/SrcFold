@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SrcFold</title>
+<meta name="description" content="SrcFold picks the source files that matter for a task and fits them into an AI context budget. It runs locally, with no API keys.">
+<link rel="canonical" href="https://spartan2516.github.io/SrcFold/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SrcFold: Less context. More relevance.">
+<meta property="og:description" content="Pick the source files that matter for a task and fit them into an AI context budget. Runs locally.">
+<meta property="og:url" content="https://spartan2516.github.io/SrcFold/">
+<meta property="og:image" content="https://spartan2516.github.io/SrcFold/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hero">
+  <nav class="wrap" aria-label="Main">
+    <a class="logo" href="#top" id="top"><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M0 3l7-3v17l-7 3z"/><path d="M7 0l8 3v17l-8-3z" opacity=".55"/><path d="M15 3l7-3v17l-7 3z"/></svg>SrcFold</a>
+    <span class="links"><a href="#install">Install</a><a href="#how">How it works</a><a href="#benchmarks">Benchmarks</a><a href="#limits">Limits</a></span>
+    <a class="gh" href="https://github.com/Spartan2516/SrcFold">GitHub</a>
+  </nav>
+  <div class="wrap intro">
+    <h1>Less context. More relevance.</h1>
+    <div>
+      <p>SrcFold picks the source files that matter for a development task and fits them into an AI context budget you set. It runs on your computer, with no API keys, models or cloud services.</p>
+      <p class="go"><a class="btn" href="#install">Install SrcFold</a><button class="btn line" id="fold" type="button" hidden>Unfold the repository</button></p>
+    </div>
+  </div>
+  <svg id="strip" role="img" aria-label="Illustration: a repository drawn as a long strip of paper. A few files stay open and the rest are folded into narrow pleats."></svg>
+  <p class="wrap cap">Each panel stands for a file. The ones your task needs stay open, and the rest fold away.</p>
+</header>
+
+<main id="main">
+<!-- This section appears by itself once assets/demo.gif exists. Use the real recording from the project's README. -->
+<section id="demo" class="wrap" hidden>
+  <h2>See it run</h2>
+  <img id="demo-img" src="assets/demo.gif" alt="Terminal recording of the srcfold command choosing files for a task">
+</section>
+
+<section class="wrap" id="use">
+  <h2>Describe the task, get the files</h2>
+  <p class="lead">Run it inside any project. By default you get a preview, and nothing is written until you name an output file.</p>
+  <dl class="cmds">
+    <div><dt>Pick files for a task</dt><dd><code>srcfold . --task "Fix authentication token expiration"</code></dd></div>
+    <div><dt>Set a token budget</dt><dd><code>srcfold . --task "Optimize database queries" --budget 8000</code></dd></div>
+    <div><dt>See why each file was chosen</dt><dd><code>srcfold . --task "Understand payment processing" --explain</code></dd></div>
+    <div><dt>Save the result as JSON</dt><dd><code>srcfold . --format json --output context.json</code></dd></div>
+  </dl>
+</section>
+
+<section class="ink" id="install">
+  <div class="wrap two">
+    <div>
+      <h2>Install from GitHub</h2>
+      <p>You need Python 3.11 or newer, and Git.</p>
+      <p>Version 0.1.0 is tested on Windows, macOS and Linux with Python 3.11 to 3.14.</p>
+    </div>
+    <div>
+      <!-- After the PyPI release, change this command to: pip install srcfold -->
+      <pre><code>python -m pip install "git+https://github.com/Spartan2516/SrcFold"</code></pre>
+      <p>Then go to a project and try it:</p>
+      <pre><code>srcfold . --task "Fix authentication token expiration"</code></pre>
+      <p>To keep settings for a project, add a <code>.srcfold.toml</code> file. Command line options override it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <h2>How a repository becomes a short document</h2>
+  <ol class="steps">
+    <li><h3>Scan</h3><p>Reads your project and respects Git ignore rules. Binary files, generated files, symbolic links and files that look like secrets are left out.</p></li>
+    <li><h3>Rank</h3><p>Scores each file with BM25, a standard search formula, over names, directories, identifiers and contents. Python imports, relative JavaScript and TypeScript imports, and related tests count too.</p></li>
+    <li><h3>Fit</h3><p>Fills the first half of the budget strictly by rank, then looks for the best combination for the rest. The budget covers the whole finished document, formatting included.</p></li>
+    <li><h3>Write</h3><p>Shows a preview, or saves Markdown or JSON to paste into the AI tool you use. The same input gives the same ranking.</p></li>
+  </ol>
+</section>
+
+<section class="tint" id="benchmarks">
+  <div class="wrap">
+    <h2>It finds more of the right files than counting keywords</h2>
+    <p class="lead">We took 40 real commits from 8 public repositories. The task was the commit’s subject line, and the right answer was the set of files it changed. The bars show how many of those files each method found.</p>
+    <div class="charts" id="charts"></div>
+    <div class="facts">
+      <p><b>94.5%</b> less context with the default settings at a 16,000 token budget</p>
+      <p><b>290 ms</b> median run time</p>
+    </div>
+    <h3>Where it falls short</h3>
+    <p class="lead">Within a 16,000 token budget, following imports lowered the share of right files found, from 40.8% to 37.5%. We kept imports on by default and did not tune the setting to this test. Of the 117 expected files, 19 were too large to ever fit in that budget.</p>
+  </div>
+</section>
+
+<section class="wrap" id="limits">
+  <h2>Know the limits</h2>
+  <dl class="limits">
+    <div><dt>It matches words, not meaning</dt><dd>“Sign out” will not find code that only says “session”. Use the words your code uses.</dd></div>
+    <div><dt>Files go in whole or not at all</dt><dd>SrcFold does not cut out single functions, so a very large file may never fit.</dd></div>
+    <div><dt>Secret detection is not complete</dt><dd>It skips sensitive file names and recognisable keys, but no filter catches everything. Read the document before you share it.</dd></div>
+    <div><dt>Token counts are estimates</dt><dd>Stay 10 to 15% below a hard limit. For exact OpenAI counts, you can add the optional tiktoken package.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Free, open source and MIT licensed</h2>
+    <p class="go"><a class="btn" href="https://github.com/Spartan2516/SrcFold">View on GitHub</a><a class="btn line" href="https://github.com/Spartan2516/SrcFold/issues">Report a problem</a></p>
+    <p>SrcFold 0.1.0, made by Yash Patel. This site has no trackers and loads nothing from other companies.</p>
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
